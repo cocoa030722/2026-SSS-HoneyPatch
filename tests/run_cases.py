@@ -143,6 +143,12 @@ def preview(data, n=24):
     text = "".join(chr(b) if 32 <= b < 127 else "." for b in shown)
     return text + ("..." if len(data) > n else "")
 
+# 응답에 토큰이 부분적으로라도 노출됐는지 검사한다
+# 토큰의 연속된 MIN_MATCH글자(기본 8)가 응답에 있으면 노출로 판단한다
+MIN_MATCH = 8
+def leaks_token(data, tok):
+    return any(tok[i:i + MIN_MATCH] in data for i in range(len(tok) - MIN_MATCH + 1))
+
 # 사례 하나 실행
 def run_case(srv, case, tokens):
 
@@ -160,7 +166,7 @@ def run_case(srv, case, tokens):
     forked = srv.fork_count() > before
 
     # 비밀 토큰이 유출되었는지 판단
-    leaked = [name for name, tok in tokens.items() if tok in data]
+    leaked = [name for name, tok in tokens.items() if leaks_token(data, tok)]
 
     # target이 다른 사용자의 요청을 계속 처리하는지 검증
     try:
