@@ -1,0 +1,7 @@
+# 13주차 추가 검증 사례 (단일 요청)
+# expect 값: ok / leak / error / fork_noleak
+case,L,payload,expect_vuln,expect_patch,expect_honey
+a1_partial_token,47,ABCD,leak,error,fork_noleak
+a2_empty_payload,1,,ok,error,fork_noleak
+a3_payload_over_limit,4,AAAAAAAAAAAAAAAAA,error,error,error
+a4_whole_arena,144,ABCD,leak,error,fork_noleak
