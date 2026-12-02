@@ -1,0 +1,15 @@
+실행 시각: 2026-12-02 09:59:14
+OS: Linux 6.18.58.1-microsoft-standard-WSL2 (x86_64)
+배포판: Ubuntu 22.04.5 LTS
+gcc: gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Python: 3.10.12
+커밋: cb74451
+명령: python3 experiments/exp_slots.py
+tag: main
+슬롯 값(honey): [4, 64, 256, 1024, 4096, 16384, 65536]
+슬롯 값(honey-noredact, 보조): [4, 65536]
+예열: 블록마다 10회(버림)  반복: 블록마다 100회  라운드: 2
+순서: 서버마다 정상 요청 블록 → 공격 요청 블록. 짝수 라운드는 조건 순서를 거꾸로
+공격 요청: L=64, P=ABCD  정상 요청: L=4, P=PING
+서버: 슬롯 값마다 새로 실행, HP_FILL=1
+제외 기준: 없음 (기대와 다른 응답은 valid=0으로 표시만 함)
