@@ -4,10 +4,10 @@ scenarios.py - 추가 검증 사례 실행 도구
 한 번의 요청으로 표현할 수 없는 사례(요청 분할, 반복, 연결 유지 등)를 취약 서버(vuln)와
 허니패치 서버(honey)에 같은 입력으로 실행하고 결과를 출력한다
 
-사용법
-  python3 scenarios.py                전체 실행
-  python3 scenarios.py A1 A7 C3       일부만 실행
-  python3 scenarios.py --skip-ttl     A10(31초 대기) 제외
+사용법 (저장소 루트에서 실행)
+  python3 tests/scenarios.py                전체 실행
+  python3 tests/scenarios.py A1 A7 C3       일부만 실행
+  python3 tests/scenarios.py --skip-ttl     A10(31초 대기) 제외
 
 사례 번호는 보고서의 추가 검증 사례 표와 같다
 """

@@ -1,7 +1,7 @@
 """
 run_cases.py - 명령행 검증 도구
 
-도구 실행 :python3 tests/run_cases.py tests/cases_fixed.csv
+도구 실행 : python3 tests/run_cases.py cases/fixed/cases_fixed.csv
 
 case 파일을 읽어 세 서버(취약 / 일반 패치 / 허니패치)에 요청을 보내고
 각 입력의 판정과 근거(응답 내용, 진짜 토큰 포함 여부, 포크 여부)를 출력한다
