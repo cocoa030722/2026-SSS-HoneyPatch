@@ -1,26 +1,21 @@
 """
-exp_slots.py - 14주차 실험: 세션 슬롯 수(NSLOT)에 따른 공격 요청 응답 시간
-
-실행 (저장소 루트에서):
-    make exp                                        # 빌드 + 본 측정
-    python3 experiments/exp_slots.py --tag pilot  # 예비 측정 (결과 파일 이름만 다름)
+exp_slots.py - 실험 : 세션 슬롯 수(NSLOT)에 따른 공격 요청 응답 시간 측정
 
 변수      : 세션 슬롯 수 NSLOT (SLOTS 목록)
 주 측정    : 허니패치 서버(honey), 모든 슬롯 값
-보조 측정  : 비밀 삭제를 끈 허니패치(honey-noredact), 양 끝 슬롯 값만 (TA 답변 기준)
-지표      : 새 연결 → 요청 → 응답 수신까지의 시간 (ms)
+보조 측정  : 비밀 삭제를 끈 허니패치(honey-noredact), 양 끝 슬롯 값만
+지표      : 새 연결 → 요청 → 응답 수신까지의 시간 측정 (ms)
             공격 요청 L=64, P=ABCD / 정상 요청 L=4, P=PING
-대표값     : 중앙값. 최소·최대·IQR(Q1~Q3)도 함께 기록
+대표값     : 중앙값. 최소, 최대, IQR(Q1~Q3)도 함께 기록
 
-측정 규칙 (측정 전에 정하고 결과를 본 뒤에는 바꾸지 않는다)
+측정 규칙
     - 슬롯 값마다 서버를 새로 띄우고 HP_FILL=1로 빈 슬롯을 채운다
-    - 정상 요청 블록을 먼저 잰다: 예열 WARMUP회는 버리고 REPS회 기록
-      (decoy가 한 번도 생기기 전이라 fork, 비밀 삭제, decoy 정리 비용이 섞이지 않는 대조군)
-    - 이어서 공격 요청 블록: 예열 WARMUP회는 버리고 REPS회를 연속으로 기록
-      (각 값에는 직전 decoy가 종료되며 드는 비용이 일부 겹칠 수 있다)
-    - 이 전체를 ROUNDS번 반복한다. 짝수 라운드는 조건 순서를 거꾸로 해 순서 효과를 드러낸다
+    - 정상 요청 블록을 먼저 측정 (예열 WARMUP회 -> 본 측정 REPS회)
+    - 그 다음 공격 요청 블록 측정: (예열 WARMUP회 -> 본 측정 REPS회) 단, 각 값에는 직전 decoy가 종료되며 드는 비용이 일부 겹칠 수 있다
+    - 이 전체를 ROUNDS번 반복한다 
+    - 짝수 라운드는 조건 순서를 거꾸로 해 순서 효과를 드러낸다
     - 모든 값을 그대로 저장한다
-    - 측정값은 제외하지 않는다. 응답이 기대와 다르면 valid=0으로 표시만 한다
+    - 응답이 기대와 다르면 valid=0으로 표시만 한다
 
 출력 (results/)
     exp_slots_<tag>_raw.csv      측정값 전부 (한 줄 = 요청 하나)
@@ -58,7 +53,8 @@ NORMAL = (4, "PING")        # 정상 요청
 BASE_PORT = 9600            # 시작 포트, 서버마다 9601, 9602 ... 1씩 올려가며 사용
 
 
-# 명령을 실행해 출력의 첫 줄을 돌려준다. 실패하거나 출력이 없으면 'unknown'
+# 명령을 실행해 출력의 첫 줄을 돌려준다
+# 실패하거나 출력이 없으면 'unknown'
 def run(cmd):
     try:
         out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=10)
@@ -66,7 +62,7 @@ def run(cmd):
     except (OSError, subprocess.SubprocessError):
         return "unknown"
 
-# 실행 조건. 호스트 이름이나 절대 경로는 넣지 않는다.
+# 실행 조건
 def env_info(args):
     dirty = run(["git", "status", "--porcelain", "--untracked-files=no"]) != "unknown"
     return [
@@ -109,14 +105,14 @@ def one_request(port, req):
     return sec * 1000.0, int(valid)
 
 # 측정 시작
-# 서버 하나를 띄워 예열 후 공격, 정상 요청을 번갈아 측정한다
+# 서버 하나를 띄워 정상 요청 블록 → 공격 요청 블록 순서로 측정한다
 def measure(variant, nslot, port, args):
     binary = os.path.join(ROOT, "bin", f"{variant}_n{nslot}")
     if not os.path.exists(binary):
         sys.exit(f"{binary} 가 없습니다. 먼저 make exp-build 를 실행하세요.")
 
     rows = []
-    # 서버 실행(HP_FILL 환경 변수 설정으로 빈 슬롯을 전부 채운다)
+    # 서버 실행(HP_FILL 환경 변수 설정으로 접속용 마지막 2개를 뺀 빈 슬롯을 채운다)
     with Server(f"exp_{variant}_n{nslot}", port, binary=binary,
                 env_extra={"HP_FILL": "1"}) as srv:
 
@@ -165,7 +161,8 @@ def summarize(values):
 
 def main():
 
-    # 옵션을 읽는다. 옵션이 없으면 위의 상수 값이 기본값
+    # 옵션을 읽는다 
+    # 옵션이 없으면 위의 상수 값이 기본값
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--tag", default="main", help="main(본 측정) 또는 pilot(예비 측정)")
     ap.add_argument("--slots", type=int, nargs="+", default=SLOTS)
